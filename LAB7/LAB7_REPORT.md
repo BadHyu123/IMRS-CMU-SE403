@@ -18,7 +18,7 @@ Hồ sơ kiến trúc: [`docs/SAD.md`](../docs/SAD.md). Bảng dưới cho biế
 | 6. Runtime View | Lab 3 `sequence_async`, Lab 4 `rag_sequence`, Lab 5 `sequence_circuit_breaker` |
 | 7. Deployment View | Lab 5 `deployment_view` |
 | 8. Cross-cutting Concepts | PII (Lab 1–4), phân quyền (Lab 4), quan sát (Lab 5), LLMOps và Docs-as-Code (Lab 7) |
-| 9. Architecture Decisions | `adr/0001`…`0004` |
+| 9. Architecture Decisions | `adr/0001`…`0005` |
 | 10. Quality Requirements | Ma trận truy vết ASR → ADR → Component → Diagram |
 | 11. Risks and Technical Debt | Rủi ro từ ADR (phần hệ quả tiêu cực) và ATAM Lab 6 |
 | 12. Glossary | Thuật ngữ dùng xuyên suốt |
@@ -74,7 +74,7 @@ Tuần 3 – đổi mô hình embedding nhưng quên re-index   d_stat = 0.5633 
 | [`.markdownlintignore`](../.markdownlintignore), [`.markdownlint-cli2.jsonc`](../.markdownlint-cli2.jsonc) | Bỏ qua `SUBMISSION/` (bản Word/PDF) và `architecture-studio/` |
 | [`.github/workflows/docs-check.yml`](../.github/workflows/docs-check.yml) | Trên mỗi pull request: markdownlint, kiểm tra mỗi ADR đủ 4 mục, quét chuỗi giống khóa bí mật, chạy `tests/` (4 script mô phỏng và kiểm tra liên kết tương đối) |
 
-Để kiểm chứng CI, pull request thử nghiệm cố ý thêm một ADR thiếu mục `## Consequences`. Job đỏ ở bước kiểm tra ADR. Sau khi bổ sung mục còn thiếu, job chuyển xanh. Đường dẫn tới hai lần chạy nằm trong `LINK_GITHUB.txt` của hồ sơ nộp bài.
+Để kiểm chứng CI, [pull request #1](https://github.com/BadHyu123/IMRS-CMU-SE403/pull/1) thêm ADR-0005 (chọn message broker cho Lab 3). Commit đầu là bản nháp chưa có mục `## Consequences`, nên job [đỏ ở bước kiểm tra ADR](https://github.com/BadHyu123/IMRS-CMU-SE403/actions/runs/48038404212) với thông báo `thiếu mục '## Consequences'`. Sau khi bổ sung mục còn thiếu, job [chuyển xanh](https://github.com/BadHyu123/IMRS-CMU-SE403/actions/runs/48038565076). Hai đường dẫn này cũng nằm trong `LINK_GITHUB.txt` của hồ sơ nộp bài.
 
 ## 5. Nhiệm vụ 5 – Rà soát và nhật ký
 

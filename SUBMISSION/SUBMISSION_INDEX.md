@@ -7,7 +7,7 @@
 | `NGUYENTHEHUY_29211158907.docx/.pdf` | Bản xuất kiến trúc theo bố cục Architecture Studio: drivers, 12 view (Dynamic/Static/Physical), catalog, mappings, traceability matrix | `architecture-studio/IMRS.asproj`, `tools/build_main_docx.py` |
 | `L1_NGUYENTHEHUY_8907.docx/.pdf` | Lab 1 – Architectural drivers, System Context | `LAB1/LAB1_REPORT.md` |
 | `L2_NGUYENTHEHUY_8907.docx/.pdf` | Lab 2 – Static & dynamic views | `LAB2/LAB2_DIAGRAMS.md` |
-| `L3_NGUYENTHEHUY_8907.docx/.pdf` | Lab 3 – Ghi âm bất đồng bộ (message queue) | `LAB3/LAB3_DYNAMIC.md` |
+| `L3_NGUYENTHEHUY_8907.docx/.pdf` | Lab 3 – Ghi âm bất đồng bộ (message queue) + ADR-0005 | `LAB3/LAB3_DYNAMIC.md`, `adr/` |
 | `L4_NGUYENTHEHUY_8907.docx/.pdf` | Lab 4 – RAG + context pack + ADR-0001, ADR-0002 | `LAB4/`, `context-pack.md`, `adr/` |
 | `L5_NGUYENTHEHUY_8907.docx/.pdf` | Lab 5 – C4, LLM Serving, dynamic batching + ADR-0003 | `LAB5/`, `adr/` |
 | `L6_NGUYENTHEHUY_8907.docx/.pdf` | Lab 6 – ATAM cho CAAN, guardrails + ADR-0004 | `LAB6/`, `adr/` |

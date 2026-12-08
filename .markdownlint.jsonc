@@ -1,0 +1,10 @@
+{
+  // Bảng và câu tiếng Việt dài: không giới hạn độ dài dòng
+  "MD013": false,
+  // Cho phép <br> trong ô bảng
+  "MD033": { "allowed_elements": ["br"] },
+  // Báo cáo có tiêu đề trùng tên ở các mục khác nhau (Legend, Mappings...)
+  "MD024": { "siblings_only": true },
+  // Bảng dùng dạng gọn |---| ; không bắt căn cột
+  "MD060": false
+}

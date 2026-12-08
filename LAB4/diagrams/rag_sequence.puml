@@ -1,0 +1,73 @@
+@startuml
+title IMRS - Sequence: hỏi đáp phác đồ có lọc quyền phía máy chủ (UC-03)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+autonumber
+
+actor "Bác sĩ\n(khoa Nội tim mạch)" as doc
+participant "WebUIController" as api
+participant "QueryOrchestrator" as orch
+participant "ResponseCache" as cache
+participant "AccessPolicy" as pol
+participant "Embedding\nService" as emb
+participant "VectorDBConnector" as vdc
+database "Qdrant" as qd
+participant "PIIRedactor" as red
+participant "LLM Inference\nServer" as llm
+participant "AuditLogger" as audit
+
+doc -> api : POST /chat {question}\n[HTTPS/REST]
+activate api
+api -> api : xác thực JWT, lọc injection (QA-02)
+api -> orch : askQuestion(claims, q)
+activate orch
+orch -> cache : get(hash(role, dept, q))
+activate cache
+cache --> orch : miss
+deactivate cache
+orch -> pol : buildFilter(claims)
+activate pol
+pol --> orch : must: department_id ∈ {CARDIO, COMMON}\nallowed_roles ∋ DOCTOR
+deactivate pol
+note right of pol : Filter lấy từ claims đã ký,\nkhông lấy từ nội dung câu hỏi
+orch -> emb : embed(q) [HTTP/REST]
+activate emb
+emb --> orch : vector (1024 chiều)
+deactivate emb
+orch -> vdc : searchTopK(vector, k = 5, filter)
+activate vdc
+vdc -> qd : Search(filter, limit = 5)\n[gRPC :6334]
+activate qd
+qd --> vdc : ≤ 5 điểm đã thỏa filter, kèm score
+deactivate qd
+vdc --> orch : chunks
+deactivate vdc
+
+alt Không có chunk nào có score ≥ 0,55
+  orch -> audit : log(no_context = true)
+  orch --> api : "Không đủ căn cứ trong kho phác đồ được phép truy cập"
+  api --> doc : 200 + gợi ý liên hệ khoa phụ trách
+else Có tài liệu phù hợp
+  orch -> red : redact(context)
+  activate red
+  red --> orch : context đã che PII
+  deactivate red
+  orch -> llm : prompt(system + context + q)\n[HTTP streaming]
+  activate llm
+  loop từng token
+    llm --> orch : token
+    orch --> api : token
+    api --> doc : SSE token
+  end
+  deactivate llm
+  orch -> cache : set(key, answer, citations, TTL 10 phút)
+  orch -> audit : log(user, q_redacted, chunk_ids, ttft_ms)
+  activate audit
+  audit -> audit : INSERT ai_log, ai_log_citation\n[SQL/TCP :5432]
+  deactivate audit
+  api --> doc : kết thúc stream + danh sách trích dẫn
+end
+deactivate orch
+deactivate api
+@enduml

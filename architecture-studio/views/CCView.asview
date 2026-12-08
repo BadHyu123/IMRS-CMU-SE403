@@ -1,0 +1,455 @@
+<?xml version="1.0" encoding="ASCII"?>
+<xmi:XMI xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:model="http://architecturestudio_project_model/1.0" xmlns:notation="http://www.eclipse.org/gmf/runtime/1.0.1/notation">
+  <model:View rationale="G&#243;c nh&#236;n runtime: th&#224;nh ph&#7847;n ch&#7841;y &#273;&#7897;c l&#7853;p v&#224; connector gi&#7919;a ch&#250;ng.&#10;M&#361;i t&#234;n hai chi&#7873;u (Request-Reply) = g&#7917;i y&#234;u c&#7847;u v&#224; nh&#7853;n d&#7919; li&#7879;u tr&#7843; v&#7873;; m&#7897;t chi&#7873;u (Data Flow, Event) = ch&#7881; &#273;&#7849;y d&#7919; li&#7879;u &#273;i.&#10;H&#224;ng &#273;&#7907;i t&#225;ch t&#7843;i l&#234;n kh&#7887;i x&#7917; l&#253; NER/OCR n&#234;n t&#7843;i GPU c&#7911;a RecordParser kh&#244;ng ch&#7863;n lu&#7891;ng h&#7887;i &#273;&#225;p (QA-01). QueryOrchestrator chuy&#7875;n sang LLM d&#7921; ph&#242;ng qua circuit breaker (QA-03). PIIRedactor ch&#7841;y in-process tr&#432;&#7899;c m&#7885;i l&#7901;i g&#7885;i LLM (BC-04).">
+      <tMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.7"/>
+    <viewItems xsi:type="model:Element" name="B&#225;c s&#297;" responsibilities="Ng&#432;&#7901;i d&#249;ng cu&#7889;i." sRelationships="/0/@viewItems.21">
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@elementTypes.3"/>
+    </viewItems>
+    <viewItems xsi:type="model:Element" name="Web Client (SPA)" responsibilities="&#7912;ng d&#7909;ng web: t&#7843;i b&#7879;nh &#225;n, chat h&#7887;i &#273;&#225;p, ghi &#226;m c&#226;u h&#7887;i." group="/0/@viewItems.17" sRelationships="/0/@viewItems.22 /0/@viewItems.23" tRelationships="/0/@viewItems.21">
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@elementTypes.2"/>
+    </viewItems>
+    <viewItems xsi:type="model:Element" name="SpeechInterface" responsibilities="Nh&#7853;n audio qua WebSocket, chuy&#7875;n th&#224;nh v&#259;n b&#7843;n, g&#7917;i c&#226;u h&#7887;i cho QueryOrchestrator." group="/0/@viewItems.18" sRelationships="/0/@viewItems.33" tRelationships="/0/@viewItems.23">
+      <sMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.11"/>
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@elementTypes.2"/>
+    </viewItems>
+    <viewItems xsi:type="model:Element" name="WebUIController" responsibilities="REST API: x&#225;c th&#7921;c phi&#234;n, nh&#7853;n t&#7879;p, stream c&#226;u tr&#7843; l&#7901;i (SSE)." group="/0/@viewItems.18" sRelationships="/0/@viewItems.24 /0/@viewItems.25 /0/@viewItems.26 /0/@viewItems.32 /0/@viewItems.39" tRelationships="/0/@viewItems.22">
+      <sMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.10"/>
+      <sMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.20"/>
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.3"/>
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@elementTypes.2"/>
+    </viewItems>
+    <viewItems xsi:type="model:Element" name="QueryOrchestrator" responsibilities="&#272;i&#7873;u ph&#7889;i RAG: embed c&#226;u h&#7887;i, t&#236;m top-k, che PII, g&#7885;i LLM qua circuit breaker, ghi AILog." group="/0/@viewItems.18" sRelationships="/0/@viewItems.34 /0/@viewItems.35 /0/@viewItems.36 /0/@viewItems.37 /0/@viewItems.38 /0/@viewItems.41 /0/@viewItems.43" tRelationships="/0/@viewItems.32 /0/@viewItems.33">
+      <sMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.12"/>
+      <sMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.22"/>
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.20"/>
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.52"/>
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@elementTypes.2"/>
+    </viewItems>
+    <viewItems xsi:type="model:Element" name="Job Queue (parse-jobs)" responsibilities="H&#224;ng &#273;&#7907;i c&#244;ng vi&#7879;c tr&#237;ch xu&#7845;t; t&#225;ch t&#7843;i l&#234;n kh&#7887;i x&#7917; l&#253; NER/OCR." group="/0/@viewItems.18" sRelationships="/0/@viewItems.27" tRelationships="/0/@viewItems.26">
+      <sMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.19"/>
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.4"/>
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@elementTypes.4"/>
+    </viewItems>
+    <viewItems xsi:type="model:Element" name="PIIRedactor" responsibilities="Che PII; &#273;&#432;&#7907;c g&#7885;i trong c&#249;ng ti&#7871;n tr&#236;nh (in-process)." group="/0/@viewItems.18" tRelationships="/0/@viewItems.29 /0/@viewItems.34">
+      <sMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.14"/>
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.41"/>
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@elementTypes.2"/>
+    </viewItems>
+    <viewItems xsi:type="model:Element" name="RecordParser" responsibilities="Worker: &#273;&#7885;c t&#7879;p, OCR, NER, che PII, t&#7841;o embedding, l&#432;u k&#7871;t qu&#7843;." group="/0/@viewItems.18" sRelationships="/0/@viewItems.28 /0/@viewItems.29 /0/@viewItems.30 /0/@viewItems.31 /0/@viewItems.40 /0/@viewItems.42" tRelationships="/0/@viewItems.27">
+      <sMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.13"/>
+      <sMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.21"/>
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.11"/>
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@elementTypes.2"/>
+    </viewItems>
+    <viewItems xsi:type="model:Element" name="LLM Inference Server" responsibilities="Ph&#7909;c v&#7909; LLM ch&#237;nh tr&#234;n GPU, tr&#7843; token d&#7841;ng stream." group="/0/@viewItems.19" tRelationships="/0/@viewItems.36">
+      <sMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.9"/>
+      <sMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.25"/>
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.21"/>
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.29"/>
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@elementTypes.2"/>
+    </viewItems>
+    <viewItems xsi:type="model:Element" name="Fallback LLM (CPU)" responsibilities="M&#244; h&#236;nh d&#7921; ph&#242;ng nh&#7887; ch&#7841;y CPU, ngo&#7841;i tuy&#7871;n (QA-03)." group="/0/@viewItems.19" tRelationships="/0/@viewItems.37">
+      <sMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.27"/>
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.53"/>
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@elementTypes.2"/>
+    </viewItems>
+    <viewItems xsi:type="model:Element" name="Embedding Service" responsibilities="Sinh vector cho c&#226;u h&#7887;i v&#224; &#273;o&#7841;n v&#259;n b&#7843;n." group="/0/@viewItems.19" tRelationships="/0/@viewItems.31 /0/@viewItems.35">
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.28"/>
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@elementTypes.2"/>
+    </viewItems>
+    <viewItems xsi:type="model:Element" name="Clinical NER Model" responsibilities="Nh&#7853;n di&#7879;n th&#7921;c th&#7875; y khoa." group="/0/@viewItems.19" tRelationships="/0/@viewItems.30">
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.12"/>
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@elementTypes.2"/>
+    </viewItems>
+    <viewItems xsi:type="model:Element" name="Qdrant" responsibilities="Vector DB: guideline_chunks, record_chunks." group="/0/@viewItems.20" tRelationships="/0/@viewItems.42 /0/@viewItems.43">
+      <sMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.15"/>
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@elementTypes.4"/>
+    </viewItems>
+    <viewItems xsi:type="model:Element" name="File Storage" responsibilities="L&#432;u t&#7879;p b&#7879;nh &#225;n g&#7889;c (PDF/&#7843;nh)." group="/0/@viewItems.20" tRelationships="/0/@viewItems.25 /0/@viewItems.28">
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.5"/>
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@elementTypes.4"/>
+    </viewItems>
+    <viewItems xsi:type="model:Element" name="PostgreSQL" responsibilities="CSDL quan h&#7879;: b&#7879;nh nh&#226;n, b&#7879;nh &#225;n, AILog, nh&#7853;t k&#253; b&#7843;o m&#7853;t." group="/0/@viewItems.20" tRelationships="/0/@viewItems.39 /0/@viewItems.40 /0/@viewItems.41">
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@elementTypes.4"/>
+    </viewItems>
+    <viewItems xsi:type="model:Element" name="Identity Provider (LDAP/OIDC)" responsibilities="H&#7879; th&#7889;ng &#273;&#7883;nh danh c&#7911;a b&#7879;nh vi&#7879;n." tRelationships="/0/@viewItems.24">
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.42"/>
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@elementTypes.2"/>
+    </viewItems>
+    <viewItems xsi:type="model:Element" name="K&#234;nh c&#7843;nh b&#225;o n&#7897;i b&#7897;" responsibilities="Email n&#7897;i b&#7897; / dashboard gi&#225;m s&#225;t." tRelationships="/0/@viewItems.38">
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@elementTypes.2"/>
+    </viewItems>
+    <viewItems xsi:type="model:Group" name="Client tier" responsibilities="Giao di&#7879;n ch&#7841;y tr&#234;n tr&#236;nh duy&#7879;t c&#7911;a b&#225;c s&#297;." viewItems="/0/@viewItems.1">
+    </viewItems>
+    <viewItems xsi:type="model:Group" name="Application tier" responsibilities="C&#225;c ti&#7871;n tr&#236;nh &#7913;ng d&#7909;ng ch&#7841;y tr&#234;n c&#7909;m m&#225;y ch&#7911; n&#7897;i b&#7897;." viewItems="/0/@viewItems.2 /0/@viewItems.3 /0/@viewItems.4 /0/@viewItems.5 /0/@viewItems.6 /0/@viewItems.7">
+    </viewItems>
+    <viewItems xsi:type="model:Group" name="AI serving tier (1&#215; GPU RTX 4090)" responsibilities="M&#244; h&#236;nh AI t&#7921; tri&#7875;n khai; LLM, Embedding, NER d&#249;ng chung 1 GPU (TC-02), LLM d&#7921; ph&#242;ng ch&#7841;y CPU." viewItems="/0/@viewItems.8 /0/@viewItems.9 /0/@viewItems.10 /0/@viewItems.11">
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.64"/>
+    </viewItems>
+    <viewItems xsi:type="model:Group" name="Data tier" responsibilities="Kho d&#7919; li&#7879;u t&#7921; tri&#7875;n khai trong m&#7841;ng n&#7897;i b&#7897; (TC-01)." viewItems="/0/@viewItems.12 /0/@viewItems.13 /0/@viewItems.14">
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.61"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="thao t&#225;c / xem k&#7871;t qu&#7843;" responsibilities="T&#432;&#417;ng t&#225;c ng&#432;&#7901;i d&#249;ng." source="/0/@viewItems.0" target="/0/@viewItems.1">
+      <relationshipType href="../IMRS.asproj#/1/@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="HTTPS/REST / SSE stream c&#226;u tr&#7843; l&#7901;i" responsibilities="UC-01, UC-03; stream token &#273;&#7847;u ti&#234;n s&#7899;m (QA-01)." source="/0/@viewItems.1" target="/0/@viewItems.3">
+      <relationshipType href="../IMRS.asproj#/1/@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="WebSocket full-duplex (audio / transcript)" responsibilities="H&#7887;i b&#7857;ng gi&#7885;ng n&#243;i." source="/0/@viewItems.1" target="/0/@viewItems.2">
+      <relationshipType href="../IMRS.asproj#/1/@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="OIDC (token / claims)" responsibilities="X&#225;c th&#7921;c, l&#7845;y vai tr&#242;." source="/0/@viewItems.3" target="/0/@viewItems.15">
+      <relationshipType href="../IMRS.asproj#/1/@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="ghi t&#7879;p" responsibilities="L&#432;u t&#7879;p b&#7879;nh &#225;n v&#7915;a t&#7843;i l&#234;n." source="/0/@viewItems.3" target="/0/@viewItems.13">
+      <relationshipType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="publish job (async)" responsibilities="T&#7843;i l&#234;n tr&#7843; v&#7873; ngay, x&#7917; l&#253; ch&#7841;y n&#7873;n." source="/0/@viewItems.3" target="/0/@viewItems.5">
+      <relationshipType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="consume (async)" responsibilities="Worker nh&#7853;n c&#244;ng vi&#7879;c tr&#237;ch xu&#7845;t." source="/0/@viewItems.5" target="/0/@viewItems.7">
+      <relationshipType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="&#273;&#7885;c t&#7879;p" responsibilities="L&#7845;y n&#7897;i dung t&#7879;p b&#7879;nh &#225;n." source="/0/@viewItems.7" target="/0/@viewItems.13">
+      <relationshipType href="../IMRS.asproj#/1/@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="text / text &#273;&#227; che PII [in-process]" responsibilities="BC-04." source="/0/@viewItems.7" target="/0/@viewItems.6">
+      <relationshipType href="../IMRS.asproj#/1/@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="text / th&#7921;c th&#7875; [HTTP/gRPC]" responsibilities="UC-02." source="/0/@viewItems.7" target="/0/@viewItems.11">
+      <relationshipType href="../IMRS.asproj#/1/@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="chunks / vectors" responsibilities="L&#7853;p ch&#7881; m&#7909;c b&#7879;nh &#225;n." source="/0/@viewItems.7" target="/0/@viewItems.10">
+      <relationshipType href="../IMRS.asproj#/1/@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="askQuestion() / stream c&#226;u tr&#7843; l&#7901;i" responsibilities="UC-03." source="/0/@viewItems.3" target="/0/@viewItems.4">
+      <relationshipType href="../IMRS.asproj#/1/@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="transcript / c&#226;u tr&#7843; l&#7901;i" responsibilities="UC-03 b&#7857;ng gi&#7885;ng n&#243;i." source="/0/@viewItems.2" target="/0/@viewItems.4">
+      <relationshipType href="../IMRS.asproj#/1/@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="context / context &#273;&#227; che PII [in-process]" responsibilities="Che PII tr&#432;&#7899;c khi g&#7917;i LLM (BC-04)." source="/0/@viewItems.4" target="/0/@viewItems.6">
+      <relationshipType href="../IMRS.asproj#/1/@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="query / vector" responsibilities="Embed c&#226;u h&#7887;i." source="/0/@viewItems.4" target="/0/@viewItems.10">
+      <relationshipType href="../IMRS.asproj#/1/@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="prompt / token stream [HTTP]" responsibilities="Sinh c&#226;u tr&#7843; l&#7901;i." source="/0/@viewItems.4" target="/0/@viewItems.8">
+      <relationshipType href="../IMRS.asproj#/1/@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="failover khi circuit m&#7903; (QA-03)" responsibilities="Chuy&#7875;n sang m&#244; h&#236;nh d&#7921; ph&#242;ng trong &#8804; 5 gi&#226;y." source="/0/@viewItems.4" target="/0/@viewItems.9">
+      <relationshipType href="../IMRS.asproj#/1/@typeCategories.1/@relationshipTypes.1"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="s&#7921; ki&#7879;n b&#7843;o m&#7853;t (QA-02)" responsibilities="C&#7843;nh b&#225;o t&#7899;i qu&#7843;n tr&#7883; vi&#234;n &#8804; 60 gi&#226;y." source="/0/@viewItems.4" target="/0/@viewItems.16">
+      <relationshipType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@relationshipTypes.3"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="SQL &#273;&#7885;c/ghi" responsibilities="Qua RelationalDBConnector." source="/0/@viewItems.3" target="/0/@viewItems.14">
+      <relationshipType href="../IMRS.asproj#/1/@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="SQL &#273;&#7885;c/ghi" responsibilities="Qua RelationalDBConnector." source="/0/@viewItems.7" target="/0/@viewItems.14">
+      <relationshipType href="../IMRS.asproj#/1/@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="SQL (&#273;&#7885;c b&#7879;nh &#225;n, ghi AILog)" responsibilities="Qua RelationalDBConnector." source="/0/@viewItems.4" target="/0/@viewItems.14">
+      <relationshipType href="../IMRS.asproj#/1/@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="gRPC upsert" responsibilities="Ghi vector b&#7879;nh &#225;n qua VectorDBConnector." source="/0/@viewItems.7" target="/0/@viewItems.12">
+      <relationshipType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="gRPC query / top-k" responsibilities="T&#236;m &#273;o&#7841;n t&#224;i li&#7879;u li&#234;n quan qua VectorDBConnector." source="/0/@viewItems.4" target="/0/@viewItems.12">
+      <relationshipType href="../IMRS.asproj#/1/@typeCategories.1/@relationshipTypes.0"/>
+    </viewItems>
+    <viewInfo href="../IMRS.asproj#/0/@folderContainer/@folders.1/@viewInfos.1"/>
+  </model:View>
+  <notation:Diagram type="ArchitectureStudio" element="/0" name="C&amp;C View" measurementUnit="Pixel">
+    <children type="2002" element="/0/@viewItems.17">
+      <children type="5002"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="600" y="120" width="260" height="130"/>
+    </children>
+    <children type="2002" element="/0/@viewItems.18">
+      <children type="5002"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="300" y="290" width="760" height="480"/>
+    </children>
+    <children type="2002" element="/0/@viewItems.19">
+      <children type="5002"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="40" y="830" width="900" height="150"/>
+    </children>
+    <children type="2002" element="/0/@viewItems.20">
+      <children type="5002"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="980" y="830" width="700" height="150"/>
+    </children>
+    <children type="2001" element="/0/@viewItems.0">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="640" y="10" width="180" height="70"/>
+    </children>
+    <children type="2001" element="/0/@viewItems.1">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="640" y="160" width="180" height="70"/>
+    </children>
+    <children type="2001" element="/0/@viewItems.2">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="340" y="340" width="180" height="70"/>
+    </children>
+    <children type="2001" element="/0/@viewItems.3">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="640" y="340" width="180" height="70"/>
+    </children>
+    <children type="2001" element="/0/@viewItems.4">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="340" y="500" width="180" height="70"/>
+    </children>
+    <children type="2001" element="/0/@viewItems.5">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="640" y="500" width="180" height="70"/>
+    </children>
+    <children type="2001" element="/0/@viewItems.6">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="340" y="660" width="180" height="70"/>
+    </children>
+    <children type="2001" element="/0/@viewItems.7">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="640" y="660" width="180" height="70"/>
+    </children>
+    <children type="2001" element="/0/@viewItems.8">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="70" y="880" width="180" height="70"/>
+    </children>
+    <children type="2001" element="/0/@viewItems.9">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="290" y="880" width="180" height="70"/>
+    </children>
+    <children type="2001" element="/0/@viewItems.10">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="510" y="880" width="180" height="70"/>
+    </children>
+    <children type="2001" element="/0/@viewItems.11">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="730" y="880" width="180" height="70"/>
+    </children>
+    <children type="2001" element="/0/@viewItems.12">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="1010" y="880" width="180" height="70"/>
+    </children>
+    <children type="2001" element="/0/@viewItems.13">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="1230" y="880" width="180" height="70"/>
+    </children>
+    <children type="2001" element="/0/@viewItems.14">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="1450" y="880" width="180" height="70"/>
+    </children>
+    <children type="2001" element="/0/@viewItems.15">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="1160" y="340" width="180" height="70"/>
+    </children>
+    <children type="2001" element="/0/@viewItems.16">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="1160" y="500" width="180" height="70"/>
+    </children>
+    <styles xsi:type="notation:DiagramStyle"/>
+    <edges type="4001" element="/0/@viewItems.21" source="/1/@children.4" target="/1/@children.5">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.22" source="/1/@children.5" target="/1/@children.7">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.23" source="/1/@children.5" target="/1/@children.6">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.24" source="/1/@children.7" target="/1/@children.19">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.25" source="/1/@children.7" target="/1/@children.17">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.26" source="/1/@children.7" target="/1/@children.9">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.27" source="/1/@children.9" target="/1/@children.11">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.28" source="/1/@children.11" target="/1/@children.17">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.29" source="/1/@children.11" target="/1/@children.10">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.30" source="/1/@children.11" target="/1/@children.15">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.31" source="/1/@children.11" target="/1/@children.14">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.32" source="/1/@children.7" target="/1/@children.8">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.33" source="/1/@children.6" target="/1/@children.8">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.34" source="/1/@children.8" target="/1/@children.10">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.35" source="/1/@children.8" target="/1/@children.14">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.36" source="/1/@children.8" target="/1/@children.12">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.37" source="/1/@children.8" target="/1/@children.13">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.38" source="/1/@children.8" target="/1/@children.20">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.39" source="/1/@children.7" target="/1/@children.18">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.40" source="/1/@children.11" target="/1/@children.18">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.41" source="/1/@children.8" target="/1/@children.18">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.42" source="/1/@children.11" target="/1/@children.16">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.43" source="/1/@children.8" target="/1/@children.16">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+  </notation:Diagram>
+</xmi:XMI>

@@ -1,0 +1,40 @@
+@startuml
+!include <C4/C4_Container>
+title C4 Level 2 – Container: IMRS
+LAYOUT_TOP_DOWN()
+HIDE_STEREOTYPE()
+
+Person(doctor, "Bác sĩ", "")
+System_Ext(idp, "Định danh bệnh viện", "SSO / LDAP")
+
+System_Boundary(imrs, "IMRS") {
+  Container(web, "Web App", "SPA, TypeScript", "Giao diện bệnh án, chat, ghi âm")
+  Container(gw, "API Gateway", "Nginx", "TLS, giới hạn kích thước, rate limit theo người dùng")
+  Container(backend, "IMRS Backend", "Python FastAPI", "WebUIController, QueryOrchestrator, RecordParser, PIIRedactor, AccessPolicy")
+  Container(llmgw, "LLM Serving Gateway", "Python asyncio", "Rate limit, cache, gom lô động, circuit breaker, chuyển dự phòng")
+  Container(vllm, "Primary LLM Engine", "vLLM, Qwen2.5-7B AWQ, RTX 4090", "Sinh token, continuous batching")
+  Container(fallback, "Fallback LLM Engine", "llama.cpp, Qwen2.5-1.5B Q4, CPU", "Chế độ suy giảm khi GPU lỗi")
+  Container(workers, "AI Workers", "Python: Faster-Whisper, BGE-M3, NER", "Chuyển giọng nói, embedding, NER")
+  ContainerQueue(mq, "RabbitMQ", "3.13", "stt.jobs, parse-jobs, DLQ")
+  ContainerDb(pg, "PostgreSQL 16", "RDBMS", "Bệnh nhân, bệnh án, ai_log, audit")
+  ContainerDb(qd, "Qdrant", "Vector DB", "guideline_chunks, record_chunks")
+  ContainerDb(redis, "Redis 7", "Cache", "ResponseCache, bộ đếm rate limit")
+}
+
+BiRel(doctor, web, "Thao tác / kết quả", "HTTPS")
+BiRel(web, gw, "REST, SSE", "HTTPS")
+BiRel(gw, backend, "REST", "HTTP")
+BiRel(backend, idp, "Token / claims", "OIDC")
+BiRel(backend, llmgw, "Prompt đã che PII / token stream", "HTTP SSE")
+BiRel(llmgw, vllm, "Generate / token stream", "HTTP :8000")
+BiRel(llmgw, fallback, "Generate khi circuit mở", "HTTP :8081")
+BiRel(llmgw, redis, "Cache, bộ đếm", "RESP :6379")
+Rel(backend, mq, "Publish job", "AMQP")
+Rel(mq, workers, "Consume job", "AMQP")
+BiRel(backend, pg, "Đọc / ghi", "SQL :5432")
+BiRel(workers, pg, "Ghi kết quả", "SQL :5432")
+BiRel(backend, qd, "Tìm top-k có filter", "gRPC :6334")
+Rel(workers, qd, "Upsert vector", "gRPC :6334")
+
+SHOW_LEGEND()
+@enduml

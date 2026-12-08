@@ -1,0 +1,76 @@
+@startuml
+title IMRS - C&C View: luồng ghi âm bệnh án bất đồng bộ (UC-04)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam componentStyle uml2
+skinparam nodesep 70
+skinparam ranksep 90
+skinparam rectangle {
+  BackgroundColor<<tier>> #F7F7F7
+  BorderStyle<<tier>> dashed
+}
+
+actor "Bác sĩ" as doctor
+
+rectangle "Client tier" <<tier>> {
+  component "WebClient\n(Browser SPA)" as web {
+    portout "p_http" as web_http
+  }
+}
+
+rectangle "Application tier (cụm máy chủ nội bộ – TC-01)" <<tier>> {
+  component "APIGateway\n(Nginx + WebUIController)" as gw {
+    portin "p_rest" as gw_rest
+    portout "p_amqp_pub" as gw_pub
+    portout "p_sql" as gw_sql
+  }
+  queue "MessageQueue\n(RabbitMQ 3.13)\n\nexchange: audio.x\nqueue: stt.jobs (durable)\nDLQ: stt.jobs.dlq" as mq
+  rectangle "Worker pool (concurrency = N, mặc định N = 3)" <<tier>> {
+    component "TranscriptionWorker #1\n(Python, Faster-Whisper)" as w1 {
+      portin "p_consume" as w1_in
+      portout "p_sql" as w1_sql
+    }
+    component "TranscriptionWorker #2" as w2 {
+      portin "p_consume" as w2_in
+      portout "p_sql" as w2_sql
+    }
+    component "TranscriptionWorker #N" as wn {
+      portin "p_consume" as wn_in
+      portout "p_sql" as wn_sql
+    }
+  }
+}
+
+rectangle "Data tier" <<tier>> {
+  database "Database\n(PostgreSQL 16)\n\naudio_job, medical_record" as db
+  storage "File Storage\n(audio/*.webm)" as fs
+}
+
+doctor <--> web : thao tác / xem trạng thái
+web_http <--> gw_rest : HTTPS / REST\nPOST /audio (multipart)\nGET /audio/{id}/status
+gw --> fs : ghi tệp audio
+gw_pub --> mq : AMQP 0-9-1\npublish(job_id)\ndelivery_mode = 2
+gw_sql <--> db : SQL / TCP 5432\nINSERT audio_job (QUEUED)\nSELECT status
+mq --> w1_in : AMQP 0-9-1\nconsume, prefetch = 1
+mq --> w2_in : AMQP 0-9-1
+mq --> wn_in : AMQP 0-9-1
+w1 <--> fs : đọc audio
+w1_sql <--> db : SQL / TCP 5432\nUPDATE status, transcript
+w2_sql <--> db : SQL / TCP
+wn_sql <--> db : SQL / TCP
+w1 -[hidden]right- w2
+w2 -[hidden]right- wn
+w1 ..> mq : ack / nack\n(retry ≤ 3, sau đó DLQ)
+
+legend right
+  |= Ký hiệu |= Ý nghĩa |
+  | Hình chữ nhật có biểu tượng component | Component: tiến trình chạy độc lập lúc runtime |
+  | Ô vuông nhỏ trên viền | Port: điểm giao tiếp có kiểu giao thức |
+  | Đường nối giữa hai port | Connector: kênh tương tác, nhãn ghi giao thức |
+  | Mũi tên hai chiều | Đồng bộ request/reply (HTTPS, SQL) |
+  | Mũi tên một chiều | Bất đồng bộ: publish/consume qua broker, ghi tệp |
+  | Mũi tên nét đứt | Tín hiệu điều khiển ack/nack trả về broker |
+  | Hàng đợi | MessageQueue (connector bất đồng bộ có bộ đệm) |
+  | Khung nét đứt | Tầng triển khai / nhóm worker chạy song song |
+endlegend
+@enduml

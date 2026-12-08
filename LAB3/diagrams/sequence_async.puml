@@ -1,0 +1,74 @@
+@startuml
+title IMRS - Sequence: tải ghi âm bệnh án và chuyển văn bản bất đồng bộ (UC-04)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+autonumber
+
+actor "Bác sĩ" as doc
+participant "WebClient" as web
+participant "APIGateway" as gw
+database "PostgreSQL" as db
+queue "RabbitMQ\nstt.jobs" as mq
+participant "TranscriptionWorker" as wk
+participant "Faster-Whisper\n(GPU, in-process)" as stt
+queue "stt.jobs.dlq" as dlq
+
+== Pha 1: tiếp nhận (đồng bộ, mục tiêu ≤ 200 ms) ==
+doc -> web : Ghi âm xong, bấm "Gửi"
+activate web
+web -> gw : POST /audio (multipart, ≤ 25 MB)
+activate gw
+gw -> gw : xác thực JWT, kiểm tra định dạng / dung lượng
+gw -> db : INSERT audio_job(id, status = QUEUED)
+activate db
+db --> gw : job_id
+deactivate db
+gw -> mq : publish {job_id, path}\n(persistent, delivery_mode = 2)
+activate mq
+mq --> gw : publisher confirm
+deactivate mq
+gw --> web : 202 Accepted\n{job_id, status_url}
+deactivate gw
+web --> doc : "Đang xử lý…" (bác sĩ làm việc khác)
+deactivate web
+
+== Pha 2: xử lý nền (bất đồng bộ) ==
+mq -> wk : deliver job (prefetch = 1)
+activate wk
+wk -> db : UPDATE status = PROCESSING, attempt += 1
+wk -> stt : transcribe(audio, lang = "vi")
+activate stt
+
+alt Thành công
+  stt --> wk : transcript + segments
+  deactivate stt
+  wk -> wk : PIIRedactor.redact(transcript)
+  wk -> db : UPDATE status = DONE,\ntranscript, transcript_redacted
+  wk -> mq : basic.ack
+  deactivate wk
+else Lỗi tạm thời (OOM GPU, worker crash, timeout 120 s)
+  wk -> mq : basic.nack(requeue = false)\nheader x-retry = n
+  activate mq
+  alt n < 3
+    mq -> mq : đẩy vào stt.jobs.retry\n(TTL backoff 5 s, 25 s, 125 s)
+    mq -> wk : giao lại job sau backoff
+  else n = 3
+    mq -> dlq : dead-letter
+    deactivate mq
+    wk -> db : UPDATE status = FAILED
+    note over dlq : cảnh báo quản trị viên\njob hỏng cần xử lý tay
+  end
+end
+
+== Pha 3: tra cứu trạng thái (polling 2 s hoặc SSE) ==
+loop đến khi status ∈ {DONE, FAILED}
+  web -> gw : GET /audio/{job_id}/status
+  activate gw
+  gw -> db : SELECT status, progress
+  db --> gw : status
+  gw --> web : 200 {status, progress, transcript?}
+  deactivate gw
+end
+web --> doc : hiển thị văn bản đã chuyển để bác sĩ xác nhận
+@enduml

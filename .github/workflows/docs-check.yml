@@ -1,0 +1,39 @@
+name: docs-check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Markdownlint
+        uses: DavidAnson/markdownlint-cli2-action@v20
+
+      - name: ADR phải đủ 4 mục Context / Decision / Alternatives / Consequences
+        run: |
+          fail=0
+          for f in adr/*.md; do
+            for h in Context Decision Alternatives Consequences; do
+              grep -q "^## $h" "$f" || { echo "::error file=$f::thiếu mục '## $h'"; fail=1; }
+            done
+          done
+          exit $fail
+
+      - name: Quét chuỗi giống khóa bí mật
+        run: |
+          if grep -rInE "(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|sk-[A-Za-z0-9]{32,}|password\s*=\s*['\"][^'\"]+['\"])" \
+               --exclude-dir=.git --exclude-dir=SUBMISSION --exclude=*.png --exclude=*.svg . ; then
+            echo "::error::phát hiện chuỗi giống khóa bí mật"; exit 1
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Chạy script mô phỏng Lab 4–7 và kiểm thử
+        run: python -m unittest discover -s tests -v

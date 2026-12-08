@@ -1,0 +1,37 @@
+@startuml
+!include <C4/C4_Container>
+title LLMOps Lifecycle View – IMRS (air-gapped, Lab 7)
+LAYOUT_LEFT_RIGHT()
+HIDE_STEREOTYPE()
+AddRelTag("gate", $lineColor="#2E7D32", $textColor="#1B5E20", $lineStyle=BoldLine())
+AddRelTag("rollback", $lineColor="#C62828", $textColor="#C62828", $lineStyle=DashedLine())
+
+Person(mlops, "Kỹ sư MLOps", "Chuẩn bị mô hình / prompt mới")
+Person(approver, "Hội đồng duyệt (bác sĩ trưởng khoa + CNTT)", "Human Approval")
+System_Ext(media, "Ổ đĩa trung chuyển đã quét mã độc", "Đường vào duy nhất cho trọng số mô hình (TC-03)")
+
+System_Boundary(ops, "Mạng nội bộ bệnh viện") {
+  ContainerDb(reg, "Model & Prompt Registry", "MinIO + MLflow", "Phiên bản mô hình, prompt template, hash SHA-256, model card; giữ N và N-1")
+  Container(eval, "Golden Set Evaluator", "Python, chạy trên GPU giờ thấp điểm", "300 câu hỏi có đáp án của bác sĩ; faithfulness ≥ 0,90, citation ≥ 95%, 0 rò rỉ PII, 100% chặn injection, TTFT p95 ≤ 2 s")
+  Container(deploy, "Canary Controller", "LLM Serving Gateway config", "10% → 50% → 100% lưu lượng, mỗi bước ≥ 24 giờ")
+  Container(serving, "LLM Serving Gateway + vLLM", "Production", "Phiên bản đang phục vụ")
+  Container(tel, "Telemetry & Alerting", "Prometheus, Grafana, Alertmanager", "TTFT, tỉ lệ lỗi, tỉ lệ degraded, tỉ lệ 'không đủ căn cứ', bác sĩ đánh dấu không hữu ích")
+  Container(drift, "Drift Detector", "Job hằng tuần, K-S 2 mẫu", "Điểm top-1 truy xuất: cảnh báo khi p < 0,05 và D > 0,15")
+  ContainerDb(log, "ai_log / agent_audit", "PostgreSQL", "Nhật ký truy vấn, phiên bản mô hình đã trả lời")
+}
+
+Rel(mlops, media, "Đưa trọng số / prompt mới")
+Rel(media, reg, "Nhập, kiểm hash, đăng ký phiên bản N+1")
+BiRel(reg, eval, "Ứng viên / kết quả đánh giá")
+Rel(eval, approver, "Báo cáo đạt / không đạt", $tags="gate")
+Rel(approver, deploy, "Phê duyệt có chữ ký", $tags="gate")
+BiRel(deploy, serving, "Chia lưu lượng / chỉ số")
+Rel(serving, log, "Ghi model_version mỗi truy vấn")
+Rel(serving, tel, "/metrics")
+BiRel(drift, log, "Đọc phân phối điểm / kết quả kiểm định")
+Rel(drift, tel, "Cảnh báo drift")
+Rel(tel, deploy, "Vượt ngưỡng → tự rollback về N-1 (≤ 5 phút)", $tags="rollback")
+Rel(tel, approver, "Cảnh báo, báo cáo tuần")
+
+SHOW_LEGEND()
+@enduml

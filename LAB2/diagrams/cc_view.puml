@@ -1,0 +1,92 @@
+@startuml
+title IMRS - Component & Connector View (Runtime)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam componentStyle uml2
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam rectangle {
+  BackgroundColor<<tier>> #F7F7F7
+  BorderStyle<<tier>> dashed
+}
+skinparam component {
+  BackgroundColor<<external>> #EEEEEE
+}
+
+actor "Bác sĩ" as doctor
+
+rectangle "Client tier" <<tier>> {
+  component "Web Client (SPA)" as client
+}
+
+rectangle "Application tier (cụm máy chủ nội bộ)" <<tier>> {
+  component "WebUIController\n(REST API)" as api
+  component "SpeechInterface\n(ASR)" as asr
+  component "QueryOrchestrator\n[circuit breaker]" as orch
+  component "RecordParser\n(worker)" as parser
+  component "PIIRedactor" as redact
+  queue "Job Queue\n(parse-jobs)" as mq
+}
+
+rectangle "AI serving tier (1× GPU RTX 4090 dùng chung)" <<tier>> {
+  component "LLM Inference Server\n(primary, GPU)" as llm
+  component "Embedding Service\n(GPU)" as emb
+  component "Clinical NER Model\n(GPU)" as ner
+  component "Fallback LLM\n(CPU, ngoại tuyến)" as fallback
+}
+
+rectangle "Data tier" <<tier>> {
+  database "PostgreSQL" as pg
+  database "Qdrant" as qd
+  storage "File Storage\n(tệp bệnh án gốc)" as fs
+}
+
+component "Identity Provider\n(LDAP/OIDC)" as idp <<external>>
+component "Kênh cảnh báo nội bộ" as alert <<external>>
+
+' Quy ước: <--> = request/reply (gửi yêu cầu, nhận dữ liệu trả về)
+'          -->  = chỉ đẩy dữ liệu đi (ghi, publish/consume, cảnh báo)
+
+' --- Client <-> Application (request/reply, streaming)
+doctor <--> client : thao tác /\nxem kết quả
+client <--> api : HTTPS/REST /\nSSE stream câu trả lời
+client <--> asr : WebSocket full-duplex\n(audio / transcript)
+api <--> idp : OIDC\n(token / claims)
+
+' --- UC-01/UC-02: tải lên rồi xử lý bất đồng bộ
+api --> fs : ghi tệp
+api --> mq : publish job\n(async)
+mq --> parser : consume\n(async)
+parser <--> fs : đọc tệp
+parser <--> redact : text / text đã che PII\n[in-process]
+parser <--> ner : text / thực thể\n[HTTP/gRPC]
+parser <--> emb : chunks / vectors
+
+' --- UC-03: hỏi đáp RAG
+api <--> orch : askQuestion() /\nstream câu trả lời
+asr <--> orch : transcript /\ncâu trả lời
+orch <--> redact : context / context đã che PII\n[in-process]
+orch <--> emb : query / vector
+orch <--> llm : prompt / token stream\n[HTTP]
+orch <..> fallback : failover khi\ncircuit mở (QA-03)
+orch --> alert : sự kiện bảo mật\n(QA-02)
+
+' --- Truy cập dữ liệu
+api <--> pg : SQL đọc/ghi
+parser <--> pg : SQL đọc/ghi
+orch <--> pg : SQL (đọc bệnh án, ghi AILog)
+parser --> qd : gRPC upsert
+orch <--> qd : gRPC query / top-k
+
+legend right
+  |= Ký hiệu |= Ý nghĩa |
+  | Component | Thành phần chạy độc lập lúc runtime |
+  | Hàng đợi | Connector bất đồng bộ (publish/consume) |
+  | Hình trụ / storage | Kho dữ liệu |
+  | Mũi tên hai chiều | Request/reply: gửi yêu cầu và nhận dữ liệu trả về (nhãn: đi / về) |
+  | Mũi tên một chiều | Chỉ đẩy dữ liệu đi: ghi, publish/consume, cảnh báo |
+  | Nét đứt | Connector dự phòng, chỉ dùng khi LLM chính lỗi |
+  | [in-process] | Gọi hàm trong cùng tiến trình |
+  | Khung nét đứt | Nhóm thành phần theo tầng triển khai |
+endlegend
+@enduml

@@ -1,0 +1,46 @@
+@startuml
+!include <C4/C4_Deployment>
+title Deployment View – IMRS trong mạng nội bộ bệnh viện (air-gapped)
+LAYOUT_TOP_DOWN()
+HIDE_STEREOTYPE()
+
+Deployment_Node(hosp, "Mạng nội bộ bệnh viện", "VLAN y tế, tường lửa chặn mọi kết nối ra Internet (TC-03)") {
+  Deployment_Node(ws, "Máy trạm bác sĩ", "Windows, trình duyệt Chromium") {
+    Container(web, "Web App", "SPA", "")
+  }
+  Deployment_Node(app, "App / Ingress Node", "Máy chủ 32 vCPU, 128 GB RAM, Ubuntu 22.04, Docker") {
+    Container(nginx, "API Gateway", "Nginx", "")
+    Container(backend, "IMRS Backend", "FastAPI ×2 tiến trình", "")
+    Container(llmgw, "LLM Serving Gateway", "Python asyncio", "")
+    Container(fallback, "Fallback LLM Engine", "llama.cpp CPU", "Đặt ở node khác GPU để còn chạy khi GPU node hỏng")
+    ContainerQueue(mq, "RabbitMQ", "", "")
+    ContainerDb(redis, "Redis", "", "")
+  }
+  Deployment_Node(gpu, "GPU Node", "1× RTX 4090 24 GB, 16 vCPU, 64 GB RAM (TC-02)") {
+    Container(vllm, "Primary LLM Engine", "vLLM, Qwen2.5-7B AWQ, khoảng 14 GB VRAM", "")
+    Container(workers, "AI Workers", "BGE-M3, NER, Faster-Whisper, khoảng 8 GB VRAM", "")
+  }
+  Deployment_Node(st, "Storage Node", "RAID-10 SSD 4 TB, sao lưu hằng đêm ra NAS nội bộ") {
+    ContainerDb(pg, "PostgreSQL 16", "", "")
+    ContainerDb(qd, "Qdrant", "", "")
+    ContainerDb(fs, "File Storage", "", "Tệp bệnh án, ghi âm")
+  }
+  Deployment_Node(ops, "Ops Node", "Giám sát và Model Registry") {
+    Container(prom, "Prometheus / Grafana", "", "")
+    Container(reg, "Model & Prompt Registry", "MinIO + MLflow", "Nhận mô hình qua ổ đĩa đã quét mã độc")
+  }
+}
+
+BiRel(web, nginx, "HTTPS 443")
+BiRel(nginx, backend, "HTTP")
+BiRel(backend, llmgw, "HTTP SSE")
+BiRel(llmgw, vllm, "HTTP 8000, VLAN GPU")
+BiRel(llmgw, fallback, "HTTP 8081, localhost")
+BiRel(backend, pg, "SQL 5432")
+BiRel(backend, qd, "gRPC 6334")
+Rel(mq, workers, "AMQP 5672")
+Rel(prom, llmgw, "Scrape /metrics")
+Rel(reg, vllm, "Triển khai trọng số mô hình")
+
+SHOW_LEGEND()
+@enduml

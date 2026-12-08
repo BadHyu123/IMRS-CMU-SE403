@@ -1,0 +1,4 @@
+{
+  "globs": ["**/*.md"],
+  "ignores": ["SUBMISSION/**", "architecture-studio/**", "node_modules/**"]
+}

@@ -1,0 +1,33 @@
+@startuml
+!include <C4/C4_Container>
+title CAAN – Kiến trúc ban đầu (trước đánh giá ATAM)
+LAYOUT_TOP_DOWN()
+HIDE_STEREOTYPE()
+AddElementTag("risk", $bgColor="#FFEBEE", $fontColor="#B71C1C", $borderColor="#C62828")
+
+Person(doctor, "Bác sĩ", "")
+System_Boundary(caan, "Clinical Assistant Agent Network (CAAN)") {
+  Container(orch, "OrchestratorAgent", "LLM + vòng lặp ReAct", "Chia việc, gọi agent con cho tới khi LLM nói 'xong'", $tags="risk")
+  Container(sum, "SummaryAgent", "LLM", "Tóm tắt bệnh án, đọc tài liệu RAG")
+  Container(drug, "DrugInteractionAgent", "LLM + tool", "Gọi API tra tương tác thuốc nội bộ")
+  Container(sched, "SchedulingAgent", "LLM + tool", "Ghi lịch khám trực tiếp", $tags="risk")
+  Container(da, "DataAnalysisAgent", "LLM + Python exec", "Chạy mã thống kê do LLM sinh ra trên máy chủ ứng dụng", $tags="risk")
+  ContainerDb(redis, "Redis (shared state)", "Blackboard", "Mọi agent đọc / ghi chung khóa task:*", $tags="risk")
+}
+System_Ext(rag, "Phân hệ RAG", "Tài liệu phác đồ")
+System_Ext(drugapi, "Drug DB API", "Nội bộ")
+System_Ext(his, "Lịch khám / bệnh án", "PostgreSQL")
+
+BiRel(doctor, orch, "Yêu cầu / kết quả", "HTTPS")
+BiRel(orch, sum, "Giao việc / kết quả")
+BiRel(orch, drug, "Giao việc / kết quả")
+BiRel(orch, sched, "Giao việc / kết quả")
+BiRel(orch, da, "Giao việc / kết quả")
+BiRel(sum, rag, "Truy vấn / tài liệu (không lọc nội dung)")
+BiRel(drug, drugapi, "Tra cứu (thử lại không giới hạn)")
+Rel(sched, his, "Ghi lịch, không cần phê duyệt")
+BiRel(orch, redis, "Đọc / ghi")
+BiRel(sum, redis, "Đọc / ghi")
+BiRel(da, redis, "Đọc / ghi")
+SHOW_LEGEND()
+@enduml

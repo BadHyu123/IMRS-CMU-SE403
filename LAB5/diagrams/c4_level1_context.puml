@@ -1,0 +1,33 @@
+@startuml
+!include <C4/C4_Context>
+title C4 Level 1 – System Context: IMRS
+LAYOUT_TOP_DOWN()
+HIDE_STEREOTYPE()
+AddRelTag("blocked", $textColor="#C62828", $lineColor="#C62828", $lineStyle=DashedLine())
+
+System_Ext(internet, "Internet / dịch vụ AI đám mây", "Ngoài ranh giới")
+Boundary(hospital, "Mạng nội bộ bệnh viện (on-premise, TC-01)") {
+  Person_Ext(patient, "Bệnh nhân (E-02)", "Chủ thể dữ liệu PII, không đăng nhập hệ thống")
+  Person(doctor, "Bác sĩ (E-01)", "Tải bệnh án, ghi âm, hỏi đáp phác đồ")
+  Person(admin, "Quản trị viên CNTT (E-03)", "Vận hành, xem nhật ký bảo mật")
+  System(imrs, "IMRS", "Lưu bệnh án, NER, che PII, chuyển giọng nói, hỏi đáp RAG có trích dẫn; tự phục vụ LLM trên 1× RTX 4090")
+  System_Ext(idp, "Hệ thống định danh bệnh viện", "SSO / LDAP")
+  System_Ext(kb, "Kho tài liệu phác đồ", "Phác đồ, hướng dẫn chuyên môn (PDF)")
+  System_Ext(alert, "Kênh cảnh báo nội bộ", "Email nội bộ / dashboard")
+}
+Lay_R(patient, doctor)
+Lay_R(doctor, admin)
+Lay_R(idp, kb)
+Lay_R(kb, alert)
+
+Rel_L(doctor, patient, "Khám bệnh, khai thác thông tin")
+BiRel_D(doctor, imrs, "Bệnh án, câu hỏi / câu trả lời có trích dẫn", "HTTPS")
+BiRel_D(admin, imrs, "Lệnh vận hành / nhật ký, trạng thái", "HTTPS")
+BiRel_D(imrs, idp, "Xác thực / vai trò, khoa", "OIDC")
+BiRel_D(imrs, kb, "Đồng bộ / tài liệu phác đồ", "SMB nội bộ")
+Rel_D(imrs, alert, "Cảnh báo tấn công, sự cố LLM", "SMTP nội bộ")
+Rel_U(alert, admin, "Thông báo")
+Rel_L(imrs, internet, "KHÔNG có luồng dữ liệu ra ngoài (TC-03, BC-04)", "chặn ở tường lửa", $tags="blocked")
+
+SHOW_LEGEND()
+@enduml

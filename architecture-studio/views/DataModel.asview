@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="ASCII"?>
+<xmi:XMI xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:model="http://architecturestudio_project_model/1.0" xmlns:notation="http://www.eclipse.org/gmf/runtime/1.0.1/notation">
+  <model:View rationale="Provides = danh s&#225;ch c&#7897;t (* = NOT NULL), Requires = kh&#243;a ngo&#7841;i.&#10;Patient &#8211; MedicalRecord l&#224; 1 &#8211; 0..*. AILog tham chi&#7871;u t&#249;y ch&#7885;n (0..1) t&#7899;i Patient v&#224; MedicalRecord v&#236; c&#243; c&#226;u h&#7887;i tra c&#7913;u ph&#225;c &#273;&#7891; chung kh&#244;ng g&#7855;n b&#7879;nh nh&#226;n.&#10;AILog t&#225;ch kh&#7887;i d&#7919; li&#7879;u l&#226;m s&#224;ng n&#234;n &#273;&#7893;i ch&#237;nh s&#225;ch l&#432;u nh&#7853;t k&#253; kh&#244;ng &#7843;nh h&#432;&#7903;ng b&#7879;nh &#225;n; entities_json d&#7841;ng JSONB cho ph&#233;p th&#234;m lo&#7841;i th&#7921;c th&#7875; m&#224; kh&#244;ng c&#7847;n migrate. AILog ch&#7881; l&#432;u query_text_redacted, national_id l&#432;u d&#7841;ng b&#259;m (BC-04); ttft_ms, is_fallback, security_flag cung c&#7845;p s&#7889; &#273;o cho QA-01, QA-03, QA-02.">
+      <tMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.3"/>
+    <viewItems xsi:type="model:Element" name="Patient" responsibilities="Th&#244;ng tin &#273;&#7883;nh danh b&#7879;nh nh&#226;n (t&#7889;i thi&#7875;u h&#243;a PII, s&#7889; &#273;&#7883;nh danh l&#432;u d&#7841;ng b&#259;m)." provides="* patient_id : UUID &lt;&lt;PK&gt;&gt;&#10;* medical_record_no : VARCHAR(20) &lt;&lt;UNIQUE&gt;&gt;&#10;* full_name : VARCHAR(150)&#10;* date_of_birth : DATE&#10;* gender : CHAR(1)&#10;national_id_hash : CHAR(64)&#10;phone : VARCHAR(20)&#10;* created_at : TIMESTAMP" sRelationships="/0/@viewItems.3 /0/@viewItems.4">
+      <sMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.16"/>
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.80"/>
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.0/@elementTypes.1"/>
+    </viewItems>
+    <viewItems xsi:type="model:Element" name="MedicalRecord" responsibilities="B&#7879;nh &#225;n &#273;&#227; t&#7843;i l&#234;n: &#273;&#432;&#7901;ng d&#7851;n t&#7879;p, v&#259;n b&#7843;n g&#7889;c, v&#259;n b&#7843;n &#273;&#227; che PII, th&#7921;c th&#7875; NER, tr&#7841;ng th&#225;i x&#7917; l&#253;." provides="* record_id : UUID &lt;&lt;PK&gt;&gt;&#10;* patient_id : UUID &lt;&lt;FK&gt;&gt;&#10;* uploaded_by : UUID&#10;* file_type : VARCHAR(10)&#10;* storage_path : TEXT&#10;raw_text : TEXT&#10;sanitized_text : TEXT&#10;entities_json : JSONB&#10;* status : VARCHAR(20)&#10;* uploaded_at : TIMESTAMP" requires="* patient_id : UUID &lt;&lt;FK&gt;&gt;" sRelationships="/0/@viewItems.5" tRelationships="/0/@viewItems.3">
+      <sMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.17"/>
+      <tMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.4"/>
+      <tMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.5"/>
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.2"/>
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.0/@elementTypes.1"/>
+    </viewItems>
+    <viewItems xsi:type="model:Element" name="AILog" responsibilities="Nh&#7853;t k&#253; m&#7895;i l&#7847;n truy v&#7845;n AI: ng&#432;&#7901;i h&#7887;i, c&#226;u h&#7887;i &#273;&#227; che PII, m&#244; h&#236;nh d&#249;ng, &#273;&#7897; tr&#7877;, c&#7901; d&#7921; ph&#242;ng, c&#7901; b&#7843;o m&#7853;t." provides="* log_id : BIGSERIAL &lt;&lt;PK&gt;&gt;&#10;* user_id : UUID&#10;patient_id : UUID &lt;&lt;FK&gt;&gt;&#10;record_id : UUID &lt;&lt;FK&gt;&gt;&#10;* query_text_redacted : TEXT&#10;* response_summary : TEXT&#10;* model_name : VARCHAR(50)&#10;* model_version : VARCHAR(20)&#10;* ttft_ms : INTEGER&#10;* total_latency_ms : INTEGER&#10;* is_fallback : BOOLEAN&#10;* security_flag : VARCHAR(30)&#10;* created_at : TIMESTAMP" requires="patient_id : UUID &lt;&lt;FK&gt;&gt;&#10;record_id : UUID &lt;&lt;FK&gt;&gt;" tRelationships="/0/@viewItems.4 /0/@viewItems.5">
+      <sMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.6"/>
+      <sMapping href="../IMRS.asproj#/0/@mappingContainer/@mappings.18"/>
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.19"/>
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.27"/>
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.40"/>
+      <assignments href="../IMRS.asproj#/0/@assignmentContainer/@assignments.51"/>
+      <elementType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.0/@elementTypes.1"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="s&#7903; h&#7919;u (1 &#8211; 0..*)" responsibilities="FK MedicalRecord.patient_id &#8594; Patient.patient_id (NOT NULL)." source="/0/@viewItems.0" target="/0/@viewItems.1">
+      <relationshipType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.0/@relationshipTypes.1"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="&#273;&#432;&#7907;c tra c&#7913;u trong (0..1 &#8211; 0..*)" responsibilities="FK AILog.patient_id &#8594; Patient.patient_id (nullable)." source="/0/@viewItems.0" target="/0/@viewItems.2">
+      <relationshipType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.0/@relationshipTypes.1"/>
+    </viewItems>
+    <viewItems xsi:type="model:Relationship" name="&#273;&#432;&#7907;c tham chi&#7871;u b&#7903;i (0..1 &#8211; 0..*)" responsibilities="FK AILog.record_id &#8594; MedicalRecord.record_id (nullable)." source="/0/@viewItems.1" target="/0/@viewItems.2">
+      <relationshipType href="bundleentry://6/resources/defaultShapes.xml#//@typeCategories.0/@relationshipTypes.1"/>
+    </viewItems>
+    <viewInfo href="../IMRS.asproj#/0/@folderContainer/@folders.0/@viewInfos.2"/>
+  </model:View>
+  <notation:Diagram type="ArchitectureStudio" element="/0" name="Data Model" measurementUnit="Pixel">
+    <children type="2001" element="/0/@viewItems.0">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="40" y="60" width="180" height="70"/>
+    </children>
+    <children type="2001" element="/0/@viewItems.1">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="560" y="60" width="180" height="70"/>
+    </children>
+    <children type="2001" element="/0/@viewItems.2">
+      <children type="5001"/>
+      <styles xsi:type="notation:ShapeStyle" fontName="Segoe UI"/>
+      <layoutConstraint xsi:type="notation:Bounds" x="300" y="320" width="180" height="70"/>
+    </children>
+    <styles xsi:type="notation:DiagramStyle"/>
+    <edges type="4001" element="/0/@viewItems.3" source="/1/@children.0" target="/1/@children.1">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.4" source="/1/@children.0" target="/1/@children.2">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+    <edges type="4001" element="/0/@viewItems.5" source="/1/@children.1" target="/1/@children.2">
+      <children type="6001">
+        <layoutConstraint xsi:type="notation:Location" y="40"/>
+      </children>
+      <styles xsi:type="notation:ConnectorStyle"/>
+      <styles xsi:type="notation:FontStyle" fontName="Segoe UI"/>
+      <bendpoints xsi:type="notation:RelativeBendpoints"/>
+    </edges>
+  </notation:Diagram>
+</xmi:XMI>

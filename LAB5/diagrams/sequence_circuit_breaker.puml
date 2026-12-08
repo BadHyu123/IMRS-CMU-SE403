@@ -1,0 +1,55 @@
+@startuml
+title Sequence – Circuit Breaker khi Primary LLM lỗi (QA-03)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+autonumber
+
+participant "QueryOrchestrator" as orch
+participant "BatchScheduler" as sched
+participant "CircuitBreaker" as cb
+participant "Primary LLM Worker\n→ vLLM (GPU)" as pri
+participant "Fallback LLM Worker\n→ llama.cpp (CPU)" as fb
+participant "MetricsExporter" as met
+
+== Trạng thái CLOSED ==
+orch -> sched : generate(prompt)
+activate sched
+sched -> cb : dispatch(batch)
+activate cb
+cb -> pri : generate (timeout 1 s cho token đầu)
+activate pri
+pri --> cb : TIMEOUT (lần 1)
+cb -> pri : heartbeat
+pri --> cb : TIMEOUT (lần 2)
+cb -> pri : heartbeat
+pri --> cb : TIMEOUT (lần 3)
+deactivate pri
+note over cb : 3 lỗi liên tiếp trong ≤ 3 s\n→ chuyển sang OPEN
+cb -> met : circuit_state = OPEN, cảnh báo quản trị viên
+
+== Trạng thái OPEN (cooldown 30 s) ==
+cb -> fb : generate(batch) – yêu cầu đang chờ và yêu cầu mới
+activate fb
+fb --> cb : token stream (chậm hơn, khoảng 5 token/s)
+deactivate fb
+cb --> sched : token stream, degraded = true
+deactivate cb
+sched --> orch : token stream + cờ degraded
+deactivate sched
+orch -> orch : giao diện hiện "Đang chạy chế độ suy giảm"
+note right of orch : Thời gian chuyển ≤ 5 s,\n0 phiên bị mất (QA-03)
+
+== Hết cooldown: HALF-OPEN ==
+cb -> pri : 1 yêu cầu thăm dò (probe)
+activate pri
+alt Probe thành công (TTFT < 1 s)
+  pri --> cb : OK
+  cb -> met : circuit_state = CLOSED
+  note over cb : lưu lượng trở lại GPU
+else Probe thất bại
+  pri --> cb : TIMEOUT
+  cb -> met : circuit_state = OPEN (cooldown 60 s, tăng dần)
+end
+deactivate pri
+@enduml

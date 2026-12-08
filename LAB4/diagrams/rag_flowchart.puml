@@ -1,0 +1,71 @@
+@startuml
+title IMRS - Phân hệ RAG: luồng lập chỉ mục (Ingestion) và luồng truy vấn (Query)
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam componentStyle rectangle
+skinparam nodesep 55
+skinparam ranksep 60
+skinparam rectangle {
+  BackgroundColor<<flow>> #FAFAFA
+  BorderStyle<<flow>> dashed
+}
+skinparam component {
+  BackgroundColor<<new>> #E3F2FD
+  BorderColor<<new>> #1565C0
+}
+left to right direction
+
+actor "Bác sĩ" as doc
+actor "Quản trị tri thức" as kadmin
+
+rectangle "A. Ingestion (chạy nền, khi có phác đồ mới)" <<flow>> {
+  component "IngestionWorker" as ing
+  component "PIIRedactor" as red1
+  component "Chunker\n(512 token, overlap 64)" as chunk
+}
+
+rectangle "B. Query (đồng bộ, mục tiêu TTFT p95 ≤ 2 s)" <<flow>> {
+  component "WebUIController\n(REST API)" as api
+  component "QueryOrchestrator" as orch
+  component "ResponseCache\n(Redis, TTL 10 phút)" as cache <<new>>
+  component "AccessPolicy\n(dựng filter từ JWT claims)" as pol <<new>>
+  component "PIIRedactor" as red2
+  component "AuditLogger" as audit <<new>>
+}
+
+rectangle "Dùng chung" <<flow>> {
+  component "Embedding Service\n(BGE-M3, GPU)" as emb
+  component "VectorDBConnector" as vdc
+  database "Qdrant\ncollection guideline_chunks\npayload index: department_id,\nallowed_roles, embed_model" as qd
+  component "LLM Inference Server\n(GPU)" as llm
+  database "PostgreSQL\nai_log, ai_log_citation,\nsecurity_event" as pg
+}
+
+kadmin --> ing : tải phác đồ PDF\n[HTTPS/REST]
+ing --> red1 : văn bản thô
+red1 --> chunk : văn bản đã che PII
+chunk <--> emb : chunks / vectors\n[HTTP/REST]
+chunk --> vdc : upsert(vector, payload)
+vdc --> qd : upsert\n[gRPC :6334]
+
+doc <--> api : câu hỏi / câu trả lời + trích dẫn\n[HTTPS/REST + SSE]
+api <--> orch : askQuestion(user, q)
+orch <--> cache : get/set(hash(role, q))
+orch <--> pol : claims / Filter{department_id, allowed_roles}
+orch <--> emb : query / vector\n[HTTP/REST]
+orch <--> vdc : searchTopK(vector, k = 5, filter)
+vdc <--> qd : search có filter\n[gRPC :6334]
+orch <--> red2 : context / context đã che PII\n[in-process]
+orch <--> llm : prompt / token stream\n[HTTP/REST streaming]
+orch --> audit : sự kiện truy vấn
+audit --> pg : INSERT ai_log, ai_log_citation\n[SQL/TCP :5432]
+
+legend right
+  |= Ký hiệu |= Ý nghĩa |
+  | Khối xanh nhạt | Thành phần bổ sung ở Lab 4 |
+  | Mũi tên hai chiều | Request/reply (gửi / nhận) |
+  | Mũi tên một chiều | Chỉ ghi / đẩy dữ liệu |
+  | [..] | Giao thức và cổng |
+  | Khung nét đứt | Luồng xử lý |
+endlegend
+@enduml

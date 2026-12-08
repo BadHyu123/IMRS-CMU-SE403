@@ -1,0 +1,39 @@
+@startuml
+!include <C4/C4_Component>
+title C4 Level 3 – Component: LLM Serving Gateway
+LAYOUT_TOP_DOWN()
+HIDE_STEREOTYPE()
+
+Container(backend, "IMRS Backend", "QueryOrchestrator", "Gửi prompt đã che PII")
+ContainerDb(redis, "Redis 7", "Cache", "")
+Container(vllm, "Primary LLM Engine", "vLLM, GPU", "")
+Container(fallback, "Fallback LLM Engine", "llama.cpp, CPU", "")
+Container(prom, "Prometheus / Grafana", "Giám sát nội bộ", "")
+
+Container_Boundary(gwb, "LLM Serving Gateway") {
+  Component(router, "RequestRouter", "FastAPI", "Nhận /generate, gắn ưu tiên: hỏi đáp tương tác > tác vụ nền")
+  Component(limiter, "RateLimiter", "Token bucket", "20 yêu cầu/phút/bác sĩ; 429 khi vượt")
+  Component(cache, "ResponseCache", "Khóa hash(role, khoa, prompt)", "Trả câu trả lời đã có, TTL 10 phút")
+  Component(sched, "BatchScheduler", "asyncio", "Hàng đợi có giới hạn 64; gom lô MAX_BATCH = 8, MAX_WAIT = 50 ms")
+  Component(cb, "CircuitBreaker", "Closed / Open / Half-Open", "Mở sau 3 lần timeout 1 s liên tiếp; cooldown 30 s")
+  Component(primary, "Primary LLM Worker", "HTTP client", "Gọi vLLM, đo TTFT, heartbeat 1 s")
+  Component(fbw, "Fallback LLM Worker", "HTTP client", "Gọi mô hình CPU, gắn cờ degraded")
+  Component(metrics, "MetricsExporter", "Prometheus client", "TTFT, độ dài hàng đợi, kích thước lô, trạng thái circuit")
+}
+
+BiRel(backend, router, "Prompt / token stream", "HTTP SSE")
+BiRel(router, limiter, "Kiểm tra hạn mức")
+BiRel(router, cache, "get / set")
+BiRel(cache, redis, "GET / SETEX", "RESP")
+BiRel(router, sched, "Đưa vào hàng đợi / token stream")
+BiRel(sched, cb, "Gửi lô")
+BiRel(cb, primary, "Khi Closed / Half-Open")
+BiRel(cb, fbw, "Khi Open")
+BiRel(primary, vllm, "Generate", "HTTP :8000")
+BiRel(fbw, fallback, "Generate", "HTTP :8081")
+Rel(metrics, prom, "Expose /metrics", "HTTP pull")
+Rel_L(sched, metrics, "Số liệu hàng đợi, lô")
+Rel_L(cb, metrics, "Trạng thái circuit")
+
+SHOW_LEGEND()
+@enduml

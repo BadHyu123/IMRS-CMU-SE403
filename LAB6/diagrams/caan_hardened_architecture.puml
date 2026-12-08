@@ -1,0 +1,40 @@
+@startuml
+!include <C4/C4_Container>
+title CAAN – Kiến trúc sau cải tiến (Guardrails, ADR-0004)
+LAYOUT_TOP_DOWN()
+HIDE_STEREOTYPE()
+AddElementTag("guard", $bgColor="#E8F5E9", $fontColor="#1B5E20", $borderColor="#2E7D32")
+AddRelTag("approval", $lineColor="#2E7D32", $textColor="#1B5E20", $lineStyle=BoldLine())
+
+Person(doctor, "Bác sĩ", "")
+System_Boundary(caan, "Clinical Assistant Agent Network (CAAN)") {
+  Container(ui, "Web UI – Approval Panel", "SPA", "Hiện đề xuất ghi; bác sĩ bấm Xác nhận / Từ chối", $tags="guard")
+  Container(gov, "Execution Governor", "Máy trạng thái trong mã", "MAX_GOVERNOR_LOOPS = 5, TOKEN_BUDGET = 8000, timeout 60 s; chặn công cụ ghi nếu chưa duyệt", $tags="guard")
+  Container(orch, "OrchestratorAgent", "LLM", "Chỉ đề xuất bước tiếp theo")
+  Container(gate, "Tool Gateway", "Allow-list + schema", "Kiểm tham số, quyền tối thiểu theo agent", $tags="guard")
+  Container(sum, "SummaryAgent", "LLM", "Đọc tài liệu RAG như dữ liệu không tin cậy")
+  Container(drug, "DrugInteractionAgent", "LLM + tool chỉ đọc", "")
+  Container(sched, "SchedulingAgent", "LLM + tool", "Chỉ tạo đề xuất lịch")
+  Container(da, "DataAnalysisAgent", "LLM", "Sinh mã thống kê")
+  Container(sbx, "Docker Sandbox", "network none, read-only, cap-drop ALL, user 65534", "Chạy mã, 256 MB, 0,5 CPU, 30 s", $tags="guard")
+  ContainerDb(redis, "Redis", "Khóa task:<patient_id>:<session_id>:<task_id>", "ACL theo agent, TTL 1 giờ", $tags="guard")
+  Container(audit, "AuditLogger", "PostgreSQL agent_audit", "Ghi mọi bước, công cụ, phê duyệt", $tags="guard")
+}
+System_Ext(rag, "Phân hệ RAG", "Pre-filter theo khoa")
+System_Ext(his, "Lịch khám / bệnh án", "")
+
+BiRel(doctor, ui, "Yêu cầu / kết quả, phê duyệt", "HTTPS")
+BiRel(ui, gov, "Task / trạng thái")
+BiRel(gov, orch, "Ngữ cảnh / bước đề xuất")
+BiRel(gov, gate, "Bước đã được cho phép / kết quả")
+BiRel(gate, sum, "")
+BiRel(gate, drug, "")
+BiRel(gate, sched, "")
+BiRel(gate, da, "")
+BiRel(sum, rag, "Truy vấn / tài liệu (gắn nhãn untrusted)")
+BiRel(da, sbx, "Mã / kết quả JSON")
+Rel(gov, his, "Ghi lịch / bệnh án CHỈ sau khi bác sĩ xác nhận", $tags="approval")
+BiRel(gov, redis, "Trạng thái theo phiên")
+Rel(gov, audit, "Sự kiện")
+SHOW_LEGEND()
+@enduml

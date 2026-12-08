@@ -24,3 +24,18 @@ Dùng **RabbitMQ 3.13** (AMQP 0-9-1), một node, chạy trên App node:
 - **Apache Kafka**: bền và thông lượng rất cao, nhưng cần cụm nhiều broker (KRaft) để đạt độ bền mong muốn, quá nặng cho 30 thông điệp mỗi phút. Kafka không có hàng đợi lỗi sẵn có và không cân bằng theo từng thông điệp như `prefetch = 1`. Loại.
 - **Bảng PostgreSQL làm hàng đợi** (`SELECT … FOR UPDATE SKIP LOCKED`): không thêm thành phần, giao dịch cùng CSDL với kết quả. Nhưng worker phải poll liên tục, và tải polling đổ lên chính CSDL bệnh án. Giữ làm phương án dự phòng nếu phải bỏ RabbitMQ.
 - **Giữ đồng bộ (không broker)**: mô phỏng Lab 3 cho thấy khoảng 70% yêu cầu hết thời gian chờ ở cao điểm. Loại.
+
+## Consequences
+
+### Tích cực
+
+- Thời gian xác nhận chỉ gồm kiểm tra tệp, ghi một dòng `audio_job` và một lần publish có confirm. Thời gian này không phụ thuộc tải GPU, nên đáp ứng ack p95 ≤ 200 ms (QA-04).
+- Worker crash trước khi ack thì thông điệp được giao lại; dead-letter có sẵn nên không phải tự viết logic thử lại và DLQ.
+- `prefetch = 1` tự cân bằng việc giữa các worker và giới hạn số tệp đang chiếm GPU cùng lúc, nên ít tranh chấp với LLM (TC-02).
+- Thay broker sau này chỉ đổi connector AMQP; port `p_amqp_pub` của gateway và `p_consume` của worker giữ nguyên hợp đồng (Lab 3, C&C view).
+
+### Tiêu cực (sinh viên tự phân tích)
+
+- Thêm một thành phần phải vận hành, giám sát và sao lưu. Một node RabbitMQ là điểm lỗi đơn: khi broker chết, gateway trả `503` và bác sĩ phải gửi lại. Chấp nhận được vì không mất việc đã xác nhận; khi cần độ sẵn sàng cao hơn thì chuyển sang quorum queue ba node.
+- At-least-once nghĩa là có thể xử lý trùng; worker phải kiểm tra `job_id` đã có kết quả trước khi ghi, nếu quên sẽ tạo hai bản ghi văn bản cho cùng một tệp.
+- Kết quả đến chậm hơn đồng bộ khi hàng đợi dài (time-to-result p95 khoảng 3,5 phút ở cao điểm), nên giao diện phải hiển thị trạng thái công việc rõ ràng.

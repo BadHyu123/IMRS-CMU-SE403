@@ -88,7 +88,7 @@ IMRS tương tác với bác sĩ, quản trị viên CNTT, hệ thống định 
 | QA-01 | Gom lô động có hàng đợi giới hạn, cache câu trả lời, ưu tiên hỏi đáp hơn tác vụ nền, stream token | [ADR-0003](../adr/0003-cau-hinh-dynamic-batching.md), [Lab 5](../LAB5/LAB5_C4_SERVING.md) |
 | QA-02, QA-05 | Pre-filter phân quyền tại Qdrant từ JWT; PIIRedactor trước mọi lời gọi LLM; truy vấn tham số hóa | [ADR-0001](../adr/0001-chon-vector-store.md), [ADR-0002](../adr/0002-co-che-phan-quyen-truy-xuat.md) |
 | QA-03 | Circuit breaker + engine dự phòng CPU đặt khác node GPU | [Lab 5](../LAB5/LAB5_C4_SERVING.md) |
-| QA-04 | Hàng đợi RabbitMQ bền vững, competing consumers, retry + DLQ | [Lab 3](../LAB3/LAB3_DYNAMIC.md) |
+| QA-04 | Hàng đợi RabbitMQ bền vững, competing consumers, retry + DLQ | [Lab 3](../LAB3/LAB3_DYNAMIC.md), [ADR-0005](../adr/0005-chon-message-broker.md) |
 | QA-06 | Execution Governor, Human-in-the-loop, sandbox Docker, least privilege | [ADR-0004](../adr/0004-guardrails-cho-he-da-tac-nhan.md) |
 | QA-07 | Registry N/N-1, Golden Set gate, canary, K-S drift, rollback tự động | Mục 8.4 |
 | Modifiability | Kiến trúc phân lớp nghiêm ngặt; interface `ITextExtractor`, `INERModel`; connector bao CSDL | [Lab 2](../LAB2/LAB2_DIAGRAMS.md) |
@@ -177,6 +177,7 @@ Tài liệu nằm cùng kho mã, viết bằng Markdown, sơ đồ dạng PlantU
 | [0002](../adr/0002-co-che-phan-quyen-truy-xuat.md) | Pre-filter phân quyền phía máy chủ từ JWT | QA-02, QA-05, BC-04 |
 | [0003](../adr/0003-cau-hinh-dynamic-batching.md) | `MAX_BATCH_SIZE = 8`, `MAX_WAIT_TIME = 50 ms`, hàng đợi 64 | QA-01, TC-02 |
 | [0004](../adr/0004-guardrails-cho-he-da-tac-nhan.md) | Execution Governor, HITL, sandbox Docker, least privilege | QA-06, QA-02, BC-03 |
+| [0005](../adr/0005-chon-message-broker.md) | RabbitMQ cho luồng ghi âm bất đồng bộ: durable queue, publisher confirms, DLQ | QA-04, UC-04 |
 
 ## 10. Quality Requirements
 
@@ -187,7 +188,7 @@ Tài liệu nằm cùng kho mã, viết bằng Markdown, sơ đồ dạng PlantU
 | QA-01 | ADR-0003, ADR-0001 | BatchScheduler, ResponseCache, RateLimiter, VectorDBConnector, Qdrant | `c4_level3_component`, `rag_flowchart`, `capacity_estimation.xlsx` |
 | QA-02 | ADR-0002, ADR-0004 | WebUIController, PIIRedactor, AccessPolicy, RelationalDBConnector, AuditLogger | `layered_view`, `rag_sequence`, `caan_hardened_architecture` |
 | QA-03 | (Lab 5, mục 3) | CircuitBreaker, Primary/Fallback LLM Worker, Fallback LLM Engine | `sequence_circuit_breaker`, `deployment_view` |
-| QA-04 | (Lab 3) | APIGateway, RabbitMQ, TranscriptionWorker | `cc_view` (Lab 3), `sequence_async` |
+| QA-04 | ADR-0005 | APIGateway, RabbitMQ, TranscriptionWorker | `cc_view` (Lab 3), `sequence_async` |
 | QA-05 | ADR-0002, ADR-0001 | AccessPolicy, VectorDBConnector, Qdrant | `rag_flowchart`, `rag_sequence` |
 | QA-06 | ADR-0004 | Execution Governor, Tool Gateway, Docker Sandbox, Approval Panel | `caan_hardened_architecture` |
 | QA-07 | (SAD 8.4) | Model & Prompt Registry, Golden Set Evaluator, Canary Controller, Drift Detector | `llmops_lifecycle` |

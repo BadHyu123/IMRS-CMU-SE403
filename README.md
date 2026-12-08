@@ -17,7 +17,7 @@ Hồ sơ kiến trúc cho **Intelligent Medical Record System (IMRS)**: hệ th�
 | 6 | ATAM cho hệ đa tác nhân CAAN, guardrails, ADR-0004 | [LAB6_EVALUATION_REPORT.md](LAB6/LAB6_EVALUATION_REPORT.md) | [`sandbox/`](LAB6/sandbox/Dockerfile), [`simulate_execution_governor.py`](LAB6/scripts/simulate_execution_governor.py) |
 | 7 | SAD arc42, LLMOps, Docs-as-Code | [LAB7_REPORT.md](LAB7/LAB7_REPORT.md), [docs/SAD.md](docs/SAD.md) | [`simulate_ks_drift.py`](LAB7/scripts/simulate_ks_drift.py), [`docs-check.yml`](.github/workflows/docs-check.yml) |
 
-- Quyết định kiến trúc: [`adr/`](adr/0001-chon-vector-store.md) (0001–0004, mẫu Michael Nygard).
+- Quyết định kiến trúc: [`adr/`](adr/0001-chon-vector-store.md) (0001–0005, mẫu Michael Nygard).
 - Nhật ký dùng AI và phản tư: [AI_LOG.md](AI_LOG.md).
 - Dự án Architecture Studio (`.asproj` + 13 view) sinh bằng script: [`architecture-studio/`](architecture-studio/HUONG_DAN_ARCHITECTURE_STUDIO.md).
 - Bản Word/PDF nộp bài của từng lab: [`SUBMISSION/`](SUBMISSION/SUBMISSION_INDEX.md).

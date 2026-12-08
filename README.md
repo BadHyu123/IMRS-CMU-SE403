@@ -34,13 +34,6 @@ python LAB7/scripts/simulate_ks_drift.py           # Kiểm định K-S data dri
 python -m unittest discover -s tests -v            # Toàn bộ kiểm thử (CI cũng chạy lệnh này)
 ```
 
-Công cụ phụ trợ (`tools/`):
-
-```bash
-python tools/render_puml.py                 # render mọi LAB*/diagrams/*.puml -> .png, .svg
-python tools/build_capacity_xlsx.py         # sinh LAB5/capacity_estimation.xlsx (cần openpyxl)
-python architecture-studio/build_imrs.py    # sinh IMRS.asproj + views/*.asview (cần Pillow)
-```
 
 ## Docs-as-Code
 

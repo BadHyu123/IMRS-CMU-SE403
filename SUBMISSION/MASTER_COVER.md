@@ -5,7 +5,7 @@
 **Sinh viên:** Nguyễn Thế Huy – **MSSV:** 29211158907
 **Mã nguồn:** <https://github.com/BadHyu123/IMRS-CMU-SE403>
 
-Tài liệu này ghép nguyên văn báo cáo của bảy bài lab, bốn ADR và nhật ký dùng AI theo đúng thứ tự trong repo. Tài liệu kiến trúc tổng thể (arc42) nằm riêng ở `docs_SAD.pdf`; bản xuất Architecture Studio nằm ở `NGUYENTHEHUY_29211158907.pdf`.
+Tài liệu này ghép nguyên văn báo cáo của bảy bài lab, năm ADR và nhật ký dùng AI theo đúng thứ tự trong repo. Tài liệu kiến trúc tổng thể (arc42) nằm riêng ở `docs_SAD.pdf`; bản xuất Architecture Studio nằm ở `NGUYENTHEHUY_29211158907.pdf`.
 
 ## Nội dung
 

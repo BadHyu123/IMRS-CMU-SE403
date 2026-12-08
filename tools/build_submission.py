@@ -15,7 +15,7 @@ ADR = sorted((ROOT / "adr").glob("*.md"))
 DOCS = {  # tên file -> các Markdown ghép theo thứ tự
     f"L1_{SV}": ["LAB1/LAB1_REPORT.md"],
     f"L2_{SV}": ["LAB2/LAB2_DIAGRAMS.md"],
-    f"L3_{SV}": ["LAB3/LAB3_DYNAMIC.md"],
+    f"L3_{SV}": ["LAB3/LAB3_DYNAMIC.md", ADR[4]],
     f"L4_{SV}": ["LAB4/LAB4_RAG_DESIGN.md", "context-pack.md", *ADR[:2]],
     f"L5_{SV}": ["LAB5/LAB5_C4_SERVING.md", ADR[2]],
     f"L6_{SV}": ["LAB6/LAB6_EVALUATION_REPORT.md", ADR[3]],
